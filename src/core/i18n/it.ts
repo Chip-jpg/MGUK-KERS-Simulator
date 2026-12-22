@@ -36,6 +36,9 @@ export const it = {
     qualityAlta: 'Alta',
     qualityBilanciata: 'Bilanciata',
     qualityBase: 'Base',
+    reloadHint:
+      'La geometria 3D di questo simulatore si adegua al nuovo livello solo ricaricandolo (i comandi tornano ai valori iniziali).',
+    reloadButton: 'Ricarica il simulatore',
     resetView: 'Ripristina vista',
     resetViewHint:
       'Riporta la telecamera alla vista iniziale (trascina per ruotare, rotella per zoom)',
