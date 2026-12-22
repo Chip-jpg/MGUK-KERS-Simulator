@@ -124,7 +124,7 @@ jobs:
       # Playwright exits 0 on an empty shard, so count its tests first.
       - name: Refuse an empty shard
         run: |
-          npx playwright test --list --shard=${{ matrix.shard }}/4 | tail -n 1 | tee total.txt
+          npx playwright test --list --reporter=list --shard=${{ matrix.shard }}/4 | tail -n 1 | tee total.txt
           grep -Eq '^Total: [1-9]' total.txt
 
       # The Playwright webServer builds the app and serves it with `vite preview`.
