@@ -424,7 +424,7 @@ export function createStage(host: HTMLElement, ctx: AppContext, opts: StageOptio
       });
     }
     if (settings.antialias === 'smaa') {
-      const smaa = new SMAAPass(width * pr, height * pr);
+      const smaa = new SMAAPass(); // sized by composer.addPass
       composer.addPass(smaa);
       postPasses.push({ name: 'smaa', rt: 2, pass: smaa });
     }
