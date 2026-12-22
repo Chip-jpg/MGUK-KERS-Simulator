@@ -84,6 +84,8 @@
 }
 
 .kers-row dd {
+  /* On a phone the value column gives way instead of pushing the row past the panel. */
+  min-width: 0;
   margin: 0;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
