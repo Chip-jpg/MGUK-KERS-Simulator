@@ -91,7 +91,7 @@ export function mountDrive(host: HTMLElement, ctx: AppContext, interactive: bool
   const note = el('p', {
     class: 'drive-scenario-note',
     text: interactive
-      ? '↑ / W: acceleratore · ↓ / S: freno. I pedali salgono e scendono gradualmente; il freno ha priorità. Seleziona Scenario per la dimostrazione 0 → 300 → 100 km/h.'
+      ? 'W: acceleratore · S: freno (anche ↑ e ↓ con il fuoco sulla scena 3D o sui pedali). I pedali salgono e scendono gradualmente; il freno ha priorità. Seleziona Scenario per la dimostrazione 0 → 300 → 100 km/h.'
       : 'Profilo guidato della stessa auto e della stessa MGU-K. Seleziona accelerazione + frenata per osservare l’inversione del flusso di energia.',
   });
   const gauge = el('progress', {
@@ -429,6 +429,10 @@ export function mountDrive(host: HTMLElement, ctx: AppContext, interactive: bool
     if (!interactive || isEditing(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
     const key = e.key.toLowerCase();
     if (!['w', 's', 'arrowup', 'arrowdown'].includes(key)) return;
+    // Arrows also scroll this long page: they drive only while the scene or a pedal has focus.
+    const active = document.activeElement;
+    if (key.startsWith('arrow') && !layout.scene.contains(active) && !pedals.contains(active))
+      return;
     e.preventDefault();
     keys.add(key);
     phase = 'manual';
