@@ -34,13 +34,11 @@ Exact versions are pinned in `package.json` (no `^`), lockfile committed:
 | prettier                     | 3.9.10            |                                                                                                                                                                                 |
 | jsdom                        | 25.0.1            | dev only, per-file `// @vitest-environment jsdom`                                                                                                                               |
 
-`npm audit` (2026-10-27) reports advisories in dev-only tooling of the Vite 5 /
-Vitest 2 line (vite, esbuild dev server, vitest, tinypool). They do not ship in the
-static production bundle; revisit when moving to Vite 6+ (stack change → needs
-approval). The only runtime advisory is **katex 0.16.x, severity low**
-(GHSA-238p-pmpm-9mq7: prototype pollution can bypass `trust` restrictions; fixed in
-0.19, outside the pinned 0.16 line). Mitigation: KaTeX is only fed our own bundled
-Markdown and the renderer must keep `trust: false` (the default).
+**Update (2026-12-22, issue #18):** vite 6.4.6, vitest / @vitest/coverage-v8 4.1.12, jsdom 27.4.0,
+three / @types/three 0.187.0, katex 0.19.1, @playwright/test 1.65.1, typescript-eslint 8.74.0,
+prettier 3.10.1; `npm audit` reports 0 advisories. The table above records the original pins.
+Node must be `^20.19.0 || >=22.12.0`. Playwright 1.65 no longer matches the sandbox's
+pre-installed Chromium: set `PW_CHROMIUM_PATH`.
 
 ## D4 — Simulator discovery via `import.meta.glob` (2026-10-27)
 
