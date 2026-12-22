@@ -110,12 +110,11 @@ export interface KersPreset {
   labelIT: string;
   /** Values applied by the preset. */
   values: KersUiParams;
-  /** Era limits; torque is crank-referenced, rpm is the regulatory machine limit. */
+  /** Era limits; torque is crank-referenced, rpm is the regulatory machine limit. The
+   *  battery-terminal power limit of the MGU-K path is `values.Pmax`. */
   maxRpm: number;
   maxTorqueCrankNm: number;
   lapLimitJoules: number;
-  /** MGU-K path only; battery terminal charge/discharge limit [W]. */
-  batteryPower: number;
   /** `true` when OPEN_FACTS marks the power figure "Verificato". */
   verified: boolean;
   /** Short description (Italian). */
@@ -185,7 +184,6 @@ export const PRESETS: readonly KersPreset[] = [
     maxRpm: 50_000,
     maxTorqueCrankNm: 200,
     lapLimitJoules: LAP_LIMIT_2025.joules,
-    batteryPower: 120e3,
     verified: true,
     noteIT:
       'MGU-K 2014–2025: 120 kW (Art. 5.3.3); 800 kg minimo regolamentare (Art. 4.1, salvo incremento caldo). η = 0,95: correzione fissa FIA usata come stima del rendimento, non un rendimento misurato (Art. 5.3.2). Frenata 300 → 100 km/h in 3 s ipotetica.',
@@ -198,7 +196,6 @@ export const PRESETS: readonly KersPreset[] = [
     maxRpm: 60_000,
     maxTorqueCrankNm: 500,
     lapLimitJoules: LAP_LIMIT_2026.joules,
-    batteryPower: 350e3,
     verified: true,
     noteIT:
       '350 kW potenza elettrica DC (C5.2.7); 60.000 rpm (C5.18.5), 500 Nm riferiti all’albero motore (C5.2.11), 8,5 MJ/giro (C5.2.10). Massa 724 kg + pneumatici (C4.1): 770 kg con stima secondaria di 46 kg, da verificare. η = 0,97: correzione fissa FIA usata come stima del rendimento, non un rendimento misurato (C5.2.21). Frenata ipotetica; MGU-H non simulata.',

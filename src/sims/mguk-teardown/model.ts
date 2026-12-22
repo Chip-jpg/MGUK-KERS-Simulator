@@ -5,26 +5,24 @@ import {
   defaultParams,
   params as kersParams,
   powersAt,
+  PRESETS,
   stateAt,
   summarize,
   toSI,
+  type KersPreset,
   type KersUiParams,
 } from '../kers-braking/model';
 
-/** FIA 2025 F1 Technical Regulations, Issue 3 (07 Apr 2025), Art. 5.3.3. */
-export const MGUK_MAX_RPM = 50_000;
-/**
- * 2025: FIA 2025 F1 Technical Regulations, Issue 3 (07 Apr 2025), Art. 5.3.3.
- * 2026: FIA 2026 F1 Regulations Section C, Issue 21 (19 Oct 2026), C5.18.5:
- * relative rotational speed between any two parts, represented here by rotor rpm.
- */
-export const MGUK_MAX_RPM_BY_ERA = { '2025': MGUK_MAX_RPM, '2026': 60_000 } as const;
-/**
- * Crank-referenced caps, not rotor torque:
- * FIA 2025 F1 Technical Regulations, Issue 3 (07 Apr 2025), Art. 5.3.3;
- * FIA 2026 F1 Regulations Section C, Issue 21 (19 Oct 2026), C5.2.11.
- */
-export const MGUK_MAX_TORQUE_CRANK_NM_BY_ERA = { '2025': 200, '2026': 500 } as const;
+// Era limits come from the regulation PRESETS (sources there): one table, not two.
+const [ERA_2025, ERA_2026] = PRESETS as readonly [KersPreset, KersPreset];
+export const MGUK_MAX_RPM = ERA_2025.maxRpm;
+/** 2026 limits the relative speed between any two parts, represented here by rotor rpm. */
+export const MGUK_MAX_RPM_BY_ERA = { '2025': MGUK_MAX_RPM, '2026': ERA_2026.maxRpm } as const;
+/** Crank-referenced caps, not rotor torque. */
+export const MGUK_MAX_TORQUE_CRANK_NM_BY_ERA = {
+  '2025': ERA_2025.maxTorqueCrankNm,
+  '2026': ERA_2026.maxTorqueCrankNm,
+} as const;
 export type MgukEra = keyof typeof MGUK_MAX_RPM_BY_ERA;
 
 /**
