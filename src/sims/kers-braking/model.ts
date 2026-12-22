@@ -59,7 +59,7 @@ export const params = {
     unit: 'kW',
     labelIT: 'Potenza massima MGU-K Pₘₐₓ (elettrica)',
   },
-  eta: { min: 0, max: 1, step: 0.01, default: 0.95, unit: '', labelIT: 'Rendimento MGU-K η' },
+  eta: { min: 0.5, max: 1, step: 0.01, default: 0.95, unit: '', labelIT: 'Rendimento MGU-K η' },
   tBrake: { min: 0.5, max: 10, step: 0.1, default: 3, unit: 's', labelIT: 'Durata della frenata' },
 } as const satisfies ParamsSchema<KersUiParams>;
 

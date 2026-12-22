@@ -154,7 +154,8 @@ export function brakingStateAt(
     brakeHeat: state.brakesHeat,
     mgukLoss: state.mgukLoss,
     released: state.released,
-    powerCapActive: si.Pmax > 0 && pKers >= si.Pmax,
+    // η·(Pmax/η) can round to just under Pmax: compare with a tolerance.
+    powerCapActive: si.Pmax > 0 && pKers >= si.Pmax * (1 - 1e-9),
   });
 }
 

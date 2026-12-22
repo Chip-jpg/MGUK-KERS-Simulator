@@ -76,7 +76,10 @@ export function createTour(o: {
       i = 0;
       o.onState(true);
       step();
-      timer = setInterval(step, o.stepMs ?? TOUR_STEP_MS);
+      // A hidden tab keeps its place instead of running through the parts unseen.
+      timer = setInterval(() => {
+        if (typeof document === 'undefined' || !document.hidden) step();
+      }, o.stepMs ?? TOUR_STEP_MS);
     },
     stop: halt,
     dispose() {

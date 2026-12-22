@@ -22,7 +22,7 @@ import {
   type Slider,
 } from '../../ui';
 import { createResetViewButton, snapshotRenderStats } from '../../render';
-import { PHYSICS_DT, kelvinToCelsius } from '../../physics';
+import { DEFAULT_BATTERY, PHYSICS_DT, kelvinToCelsius } from '../../physics';
 import {
   DISC_START_DEFAULT_C,
   DISC_START_OPTIONS_C,
@@ -350,7 +350,7 @@ function mount(host: HTMLElement, ctx: AppContext): Disposable {
       a: simT >= values.tBrake ? 0 : (si.v2 - si.v1) / values.tBrake,
       pKers: simT >= values.tBrake ? 0 : -pw.pMech,
       pBrakes: simT >= values.tBrake ? 0 : pw.pDiscs,
-      soc: Math.min(1, st.stored / 4e6),
+      soc: Math.min(1, st.stored / DEFAULT_BATTERY.capacity),
     });
     const fmt = ctx.formatIT;
     if (scene) {

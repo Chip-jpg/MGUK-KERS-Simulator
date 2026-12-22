@@ -707,3 +707,10 @@ Art. 5.13.5; FIA 2026 F1 Regulations Section C, Issue 21 (19 Oct 2026), C5.17.6)
 The default exports preserve the 2025 coupling and K_E; the optional era argument
 selects the corresponding speed and K_E together. η remains an input supplied by
 the caller's preset. The virtual energy ledger omits additional battery losses.
+
+## Virtual state of charge at the start of each simulator
+
+The capacity is `DEFAULT_BATTERY.capacity` (4 MJ usable window) everywhere; the starting charge is a
+display choice per simulator: `kers-braking` and `car-dynamics` show the energy of one braking event
+from empty; `mguk-teardown` starts at 50 % (2025) or 25 % (2026, more headroom for 350 kW);
+`drive-sim` and `kers-drive` start at 50 % (adjustable).

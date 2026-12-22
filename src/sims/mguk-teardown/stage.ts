@@ -318,6 +318,10 @@ export function createTeardownStage(
   outline.renderOrder = 10;
   stage.scene.add(outline);
   let focus: PartId | null = null;
+  const paintOutline = (): void => {
+    outlineMat.color.set(stage.theme === 'dark' ? 0xb68cff : 0x8b5cf6);
+  };
+  const offTheme = stage.onThemeChange(paintOutline);
   const dimLabels = (active: Label | null): void => {
     for (const k of spotKeys) {
       const lab = L[k];
@@ -332,7 +336,7 @@ export function createTeardownStage(
     const p = part[id];
     outline.position.copy(p.c);
     outline.scale.set(...p.half);
-    outlineMat.color.set(stage.theme === 'dark' ? 0xb68cff : 0x8b5cf6);
+    paintOutline();
     dimLabels(p.label);
     const w = frameView(p.frame, stage.camera.aspect);
     stage.setView(w.position, w.target);
@@ -386,6 +390,7 @@ export function createTeardownStage(
     dispose() {
       if (disposed) return;
       disposed = true;
+      offTheme();
       labelLayer.dispose();
       stage.scene.remove(leaders);
       stage.scene.remove(outline);
