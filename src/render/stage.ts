@@ -239,7 +239,7 @@ export function createStage(host: HTMLElement, ctx: AppContext, opts: StageOptio
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = teardown ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.info.autoReset = false; // one frame = scene + all post passes
   const canvas = renderer.domElement;
   canvas.setAttribute('role', 'img');
