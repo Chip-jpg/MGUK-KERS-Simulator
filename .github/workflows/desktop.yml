@@ -17,8 +17,60 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Runs before the slow Windows build: a mistagged or failing ref ships nothing.
+  verify:
+    name: Check version and run tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Tag, package.json (the installer version) and Cargo.toml must agree. Prerelease
+      # versions are refused: the MSI target cannot build them (docs/DESKTOP.md).
+      - name: Check the tag against the package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          pkg=$(node -p "require('./package.json').version")
+          cargo=$(sed -n 's/^version = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -n 1)
+          tag="${GITHUB_REF_NAME#v}"
+          echo "tag=$tag package.json=$pkg Cargo.toml=$cargo"
+          [[ "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a release tag: $GITHUB_REF_NAME"; exit 1; }
+          [[ "$tag" == "$pkg" && "$tag" == "$cargo" ]] || { echo "::error::Tag and package versions differ"; exit 1; }
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Install Tauri system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libappindicator3-dev patchelf
+
+      - name: Set up Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # `tauri::generate_context!` embeds ../dist, so the web build has to exist first.
+      - name: Rust unit tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+
   build:
     name: Build Windows installers
+    needs: verify
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
