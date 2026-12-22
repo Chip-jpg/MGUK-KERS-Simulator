@@ -1,4 +1,4 @@
-/// <reference types="vitest" />
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 
 // `base: './'` keeps every asset URL relative, so the build works both at the
