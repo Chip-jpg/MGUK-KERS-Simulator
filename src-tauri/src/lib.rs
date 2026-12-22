@@ -5,15 +5,16 @@ use tauri::plugin::{Builder as PluginBuilder, TauriPlugin};
 use tauri::{Runtime, Url};
 
 /// True for URLs that belong to the app itself: the bundled assets
-/// (`tauri://localhost`, `http(s)://tauri.localhost` on Windows) and the Vite
-/// dev server used by `npm run desktop:dev`.
+/// (`tauri://localhost`, `http(s)://tauri.localhost` on Windows) and, in debug
+/// builds only, the Vite dev server used by `npm run desktop:dev`.
 fn is_app_url(url: &Url) -> bool {
     match url.scheme() {
         "tauri" | "about" => true,
-        "http" | "https" => matches!(
-            url.host_str(),
-            Some("tauri.localhost") | Some("localhost") | Some("127.0.0.1")
-        ),
+        "http" | "https" => match url.host_str() {
+            Some("tauri.localhost") => true,
+            Some("localhost") | Some("127.0.0.1") => cfg!(debug_assertions),
+            _ => false,
+        },
         _ => false,
     }
 }
