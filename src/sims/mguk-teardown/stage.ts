@@ -38,6 +38,18 @@ export const CRANK_PER_WHEEL = PINION_TEETH / CRANK_GEAR_TEETH / WHEEL_PER_ROTOR
 
 /** Ribbon radius [scene units] at P = Pmax. */
 const RIBBON_R_AT_PMAX = 0.016;
+/** Visibility floor only: below Pmax / 8 the ribbon stops getting thinner. */
+const RIBBON_R_MIN = RIBBON_R_AT_PMAX / 8;
+
+/** Ribbon calibration: radius ∝ |P| / pMax (the model note says so). */
+export function ribbonScale(pMax: number) {
+  return {
+    widthPerWatt: RIBBON_R_AT_PMAX / Math.max(1, pMax),
+    minRadius: RIBBON_R_MIN,
+    maxRadius: RIBBON_R_AT_PMAX * 1.15,
+    pRef: Math.max(1, pMax),
+  };
+}
 
 const FOV = 36;
 const DEFAULT_ASPECT = 2.1;
@@ -143,10 +155,7 @@ export function createTeardownStage(
     probe = createTeardown(stage);
     ribbon = createEnergyRibbon(stage, {
       path: probe.flowPath,
-      widthPerWatt: RIBBON_R_AT_PMAX / Math.max(1, opts.pMax),
-      minRadius: 0.008,
-      maxRadius: RIBBON_R_AT_PMAX * 1.15,
-      pRef: Math.max(1, opts.pMax),
+      ...ribbonScale(opts.pMax),
       speed: 1.4,
       quantity: 'energy',
     });
