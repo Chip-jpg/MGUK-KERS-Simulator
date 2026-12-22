@@ -25,6 +25,10 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       exclude: ['src/**/*.test.ts', 'src/main.ts'],
       reporter: ['text', 'html', 'lcov'],
+      // docs/ARCHITECTURE.md: the physics core stays at or above 95 %.
+      thresholds: {
+        'src/physics/**': { statements: 95, branches: 95, functions: 95, lines: 95 },
+      },
     },
   },
 });
