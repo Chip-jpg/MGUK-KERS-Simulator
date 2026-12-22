@@ -102,6 +102,52 @@ describe('longitudinal drive', () => {
   });
 });
 
+describe('drive energy balance per regulation setup', () => {
+  it.each([
+    { name: '2025', efficiency: 0.95, power: 120e3, resistance: 0 },
+    { name: '2026', efficiency: 0.97, power: 350e3, resistance: 0 },
+    { name: '2026 with battery resistance', efficiency: 0.97, power: 350e3, resistance: 0.05 },
+  ])('$name', ({ efficiency, power, resistance }) => {
+    const p = {
+      ...DEFAULT_DRIVE,
+      efficiency,
+      deployPower: power,
+      harvestPower: power,
+      battery: { ...DEFAULT_BATTERY, chargePower: power, dischargePower: power, resistance },
+    };
+    let s = createDriveState(p, 10, 0.5);
+    const initial = 0.5 * p.mass * s.v ** 2 + s.battery.energy;
+    let brakingFrom = 0;
+    let harvestedBefore = 0;
+    let sawCap = false;
+    for (let i = 0; i < 3600; i++) {
+      const braking = i >= 2400;
+      if (i === 2400) {
+        brakingFrom = 0.5 * p.mass * s.v ** 2;
+        harvestedBefore = s.harvested;
+      }
+      const r = kersDriveStep(
+        s,
+        { throttle: braking ? 0 : 1, brake: braking ? 0.7 : 0 },
+        1 / 240,
+        p,
+      );
+      s = r.state;
+      const residual =
+        0.5 * p.mass * s.v ** 2 + s.battery.energy + s.dissipated - initial - s.engineWork;
+      expect(Math.abs(residual) / Math.max(1, initial + s.engineWork)).toBeLessThan(1e-6);
+      // Direction of η: deploying, the shaft gets η·P_batt; harvesting, the shaft gives P_batt/η.
+      expect(r.pKers).toBeLessThanOrEqual(power * efficiency + 1e-6);
+      expect(r.pKers).toBeGreaterThanOrEqual(-power / efficiency - 1e-6);
+      if (braking && Math.abs(r.pKers + power / efficiency) < 1e-6) sawCap = true;
+    }
+    expect(sawCap).toBe(true);
+    const harvested = s.harvested - harvestedBefore;
+    expect(harvested).toBeGreaterThan(0);
+    expect(harvested).toBeLessThanOrEqual((brakingFrom - 0.5 * p.mass * s.v ** 2) * efficiency);
+  });
+});
+
 describe('plot ranges', () => {
   it('labels the zero-amplitude range with distinct finite ticks', () => {
     const ticks = rangeTicks(...amplitudeRange(0));
