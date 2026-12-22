@@ -42,6 +42,25 @@ describe('kers-braking balance card', () => {
   });
 });
 
+describe('kers-braking per-lap limit', () => {
+  it('compares the recovered energy with the limit of the chosen era', () => {
+    const host = document.createElement('div');
+    const b = createBalance(host);
+    const text = (): string => host.textContent ?? '';
+    const share = (): string => host.querySelector('[data-out="lapShare"]')?.textContent ?? '';
+    // 2025 default: 0,36 MJ of 2 MJ.
+    b.update(summarize(defaultParams()));
+    expect(share()).toBe('18\u00A0%');
+    expect(text()).toContain('(2025, MGU-K → batteria): 2\u00A0MJ');
+    // 2026: 350 kW × 3 s = 1,05 MJ of 8,5 MJ.
+    const era = PRESETS[1]!;
+    b.update(summarize(era.values), era);
+    expect(share()).toBe('12\u00A0%');
+    expect(text()).toContain('(2026, al bus HV DC CU-K): 8,5\u00A0MJ');
+    b.dispose();
+  });
+});
+
 describe('kers-braking presets', () => {
   it('renders the 2025/2026 buttons with sources and fires callbacks', () => {
     const onPreset = vi.fn();

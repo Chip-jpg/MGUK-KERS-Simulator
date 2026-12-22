@@ -34,6 +34,7 @@ import { carStats, createKersScene, type KersScene } from './scene';
 import {
   FRONT_BRAKE_SHARE,
   PARAM_KEYS,
+  PRESETS,
   defaultParams,
   params,
   powersAt,
@@ -74,6 +75,8 @@ function mount(host: HTMLElement, ctx: AppContext): Disposable {
   const layout = createSimLayout(host, { modelNoteIT: MODEL_NOTE_IT });
   const values: KersUiParams = defaultParams();
   let summary: EventSummary = summarize(values);
+  /** Era whose per-lap limit the balance card compares against. */
+  let era = PRESETS[0]!;
   let simT = 0;
   let hold = 0;
   let speed = 1;
@@ -109,6 +112,7 @@ function mount(host: HTMLElement, ctx: AppContext): Disposable {
   // --- Controls ---
   const presets = createPresets({
     onPreset: (p) => {
+      era = p;
       for (const k of PARAM_KEYS) setParam(k, p.values[k]);
       recompute();
     },
@@ -322,6 +326,7 @@ function mount(host: HTMLElement, ctx: AppContext): Disposable {
   const toolbar = createSimToolbar(layout.toolbar, {
     loop,
     onReset: () => {
+      era = PRESETS[0]!;
       for (const k of PARAM_KEYS) setParam(k, params[k].default);
       speedCtl.set('1');
       speed = 1;
@@ -412,7 +417,7 @@ function mount(host: HTMLElement, ctx: AppContext): Disposable {
       tr.map((p) => (p.pKers + p.pBrakes) / 1e3),
       tr.map((p) => p.pKers / 1e3),
     );
-    balance.update(summary);
+    balance.update(summary, era);
     draw();
   }
 
