@@ -216,10 +216,23 @@ test('F10: transmission operating values for three hand-derived sets', async ({ 
 
 test('legacy braking route redirects to the longitudinal model', async ({ page }) => {
   await page.goto('./#/sim/kers-braking');
-  await expect(page).toHaveURL(/#\/sim\/kers-drive$/);
+  await expect(page).toHaveURL(/#\/sim\/kers-drive\/confronto$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'MGU-K: accelerazione e frenata',
   );
+  await expect(
+    page.getByRole('radio', { name: 'Confronto: decelerazione costante' }),
+  ).toBeChecked();
+});
+
+test('arrow keys scroll drive-sim unless the scene or a pedal has focus', async ({ page }) => {
+  await page.goto('./?quality=base#/sim/drive-sim');
+  await expect(page.locator('.sim-scene canvas')).toHaveCount(1);
+  const scrolled = () =>
+    page.evaluate(() => window.scrollY + (document.querySelector('main')?.scrollTop ?? 0));
+  expect(await scrolled()).toBe(0);
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(scrolled).toBeGreaterThan(0);
 });
 
 test('scene sensors stay by their components, keep geometry across digit changes and follow the camera', async ({

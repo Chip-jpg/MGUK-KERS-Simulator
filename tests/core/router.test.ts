@@ -39,7 +39,8 @@ describe('parseRoute', () => {
 
 describe('formatRoute', () => {
   it('redirects the legacy braking route', () => {
-    expect(parseRoute('#/sim/kers-braking')).toEqual({ kind: 'sim', id: 'kers-drive' });
+    for (const hash of ['#/sim/kers-braking', '#/sim/kers-braking/'])
+      expect(parseRoute(hash)).toEqual({ kind: 'sim', id: 'kers-drive', view: 'confronto' });
   });
   it('round-trips with parseRoute', () => {
     const routes: Route[] = [
@@ -47,6 +48,7 @@ describe('formatRoute', () => {
       { kind: 'teoria', id: '10-kers-mguk' },
       { kind: 'sim' },
       { kind: 'sim', id: 'kers-drive' },
+      { kind: 'sim', id: 'kers-drive', view: 'confronto' },
     ];
     for (const r of routes) expect(parseRoute(formatRoute(r))).toEqual(r);
   });

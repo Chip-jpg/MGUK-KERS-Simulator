@@ -15,6 +15,7 @@ const sim: SimModule = {
     const content = el('div');
     let active: Disposable | null = null;
     const initial =
+      window.location.hash === '#/sim/kers-drive/confronto' ||
       new URLSearchParams(window.location.search).get('comparison') === 'braking'
         ? 'comparison'
         : 'drive';
