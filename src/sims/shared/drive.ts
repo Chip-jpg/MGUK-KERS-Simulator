@@ -1,7 +1,10 @@
 import type { AppContext, Disposable } from '../../core/types';
 import { registerDebugHook } from '../../core/debug';
+import { formatIT } from '../../core/format';
+import { PRESETS } from '../kers-braking/model';
 import {
   createDriveState,
+  DEFAULT_BATTERY,
   DEFAULT_DRIVE,
   kersDriveStep,
   kineticEnergyDelta,
@@ -31,15 +34,29 @@ import { createResetViewButton } from '../../render/viewButton';
 import { createDrivePresets } from './drive-presets';
 
 const mounts = new WeakMap<HTMLElement, Disposable>();
-export const DRIVE_NOTE_IT =
-  'modello longitudinale 1D: massa puntiforme, resistenza aerodinamica e al rotolamento, propulsore a forza/potenza limitate, MGU-K reversibile e batteria finita; freno prioritario, nessuna simulazione di giro o aderenza laterale. Capacità 4 MJ illustrativa, rendimento macchina 90 %, batteria 95 %, parametri del veicolo illustrativi. Dischi: modello termico concentrato, ripartizione 60 % anteriore / 40 % posteriore.';
+/**
+ * Model note built from the values the model really uses, so it cannot drift.
+ * `withPresets`: the pedal sim can also switch to the 2026 regulation efficiency.
+ */
+export function driveNoteIT(withPresets: boolean): string {
+  const pct = (x: number): string => formatIT(x * 100, 0, '%');
+  const { capacity, chargeEfficiency, dischargeEfficiency } = DEFAULT_BATTERY;
+  const machine = withPresets
+    ? PRESETS.map((preset) => `${pct(preset.values.eta)} nel preset ${preset.id}`).join(', ')
+    : pct(DEFAULT_DRIVE.efficiency);
+  const battery =
+    chargeEfficiency === dischargeEfficiency
+      ? pct(chargeEfficiency)
+      : `${pct(chargeEfficiency)} in carica e ${pct(dischargeEfficiency)} in scarica`;
+  return `modello longitudinale 1D: massa puntiforme, resistenza aerodinamica e al rotolamento, propulsore a forza/potenza limitate, MGU-K reversibile e batteria finita; freno prioritario, nessuna simulazione di giro o aderenza laterale. Capacità ${formatIT(capacity / 1e6, 0, 'MJ')} illustrativa, rendimento macchina ${machine} (correzione fissa FIA usata come stima, non un rendimento misurato), batteria ${battery}, parametri del veicolo illustrativi. Dischi: modello termico concentrato, ripartizione 60 % anteriore / 40 % posteriore.`;
+}
 
 /** Shared engine for the guided model and final pedal demonstration. */
 export function mountDrive(host: HTMLElement, ctx: AppContext, interactive: boolean): Disposable {
   mounts.get(host)?.dispose();
   const id = interactive ? 'drive-sim' : 'kers-drive';
   const p: DriveSpec = { ...DEFAULT_DRIVE, battery: { ...DEFAULT_DRIVE.battery } };
-  const layout = createSimLayout(host, { modelNoteIT: DRIVE_NOTE_IT });
+  const layout = createSimLayout(host, { modelNoteIT: driveNoteIT(interactive) });
   layout.root.classList.add('drive-layout');
   layout.addSceneLegend(
     el('div', {
@@ -98,6 +115,7 @@ export function mountDrive(host: HTMLElement, ctx: AppContext, interactive: bool
     },
     { key: 'brakes', labelIT: 'Freni a disco', unit: 'kW', digits: 1, scale: 0.001 },
     { key: 'soc', labelIT: 'Carica batteria', unit: '%', digits: 1, scale: 100 },
+    { key: 'eta', labelIT: 'Rendimento MGU-K η', unit: '%', digits: 0, scale: 100 },
     { key: 'energy', labelIT: 'Energia in batteria', unit: 'MJ', digits: 3, scale: 1e-6 },
     {
       key: 'example',
@@ -184,17 +202,21 @@ export function mountDrive(host: HTMLElement, ctx: AppContext, interactive: bool
     onInput: (value) => {
       p.deployPower = p.harvestPower = value * 1000;
       p.battery.chargePower = p.battery.dischargePower = value * 1000;
-      enginePresets?.updatePower(value);
+      // A hand-picked power is no era's setup: drop the preset's efficiency with it.
+      p.efficiency = DEFAULT_DRIVE.efficiency;
+      enginePresets?.updatePower(value, p.efficiency);
     },
   });
   const enginePresets = interactive
     ? createDrivePresets((powerKw, efficiency) => {
-        p.efficiency = efficiency;
         power.set(powerKw, true);
+        // After `set`: its onInput restores the default efficiency.
+        p.efficiency = efficiency;
+        enginePresets?.updatePower(powerKw, efficiency);
         reset(false);
       })
     : null;
-  enginePresets?.updatePower(power.value);
+  enginePresets?.updatePower(power.value, p.efficiency);
   sliders.push(mass, power);
   const soc = createSlider({
     id: `${id}-soc`,
@@ -366,6 +388,7 @@ export function mountDrive(host: HTMLElement, ctx: AppContext, interactive: bool
       kers: q.pKers,
       brakes: q.pBrakes,
       soc: gauge.value,
+      eta: p.efficiency,
       energy: state.battery.energy,
       example: kineticEnergyDelta(800, kmhToMs(300), kmhToMs(100)),
       released,

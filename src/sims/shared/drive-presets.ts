@@ -49,9 +49,11 @@ export function createDrivePresets(onSelect: (powerKw: number, efficiency: numbe
       ]),
     ],
   );
-  const updatePower = (powerKw: number): void => {
+  /** A preset is pressed only while both of its values are the ones the model runs with. */
+  const updatePower = (powerKw: number, efficiency: number): void => {
     PRESETS.forEach((preset, i) => {
-      buttons[i]?.element.setAttribute('aria-pressed', String(powerKw === preset.values.Pmax));
+      const active = powerKw === preset.values.Pmax && efficiency === preset.values.eta;
+      buttons[i]?.element.setAttribute('aria-pressed', String(active));
     });
   };
   return {
