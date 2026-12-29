@@ -21,6 +21,11 @@ import {
 } from '../../../src/sims/mguk-teardown/model';
 
 describe('MGU-K teardown braking readouts', () => {
+  it('flags the power cap at the start of both preset events despite rounding', () => {
+    for (const preset of PRESETS)
+      expect(brakingStateAt(0, preset.values, undefined, preset.id).powerCapActive).toBe(true);
+  });
+
   it('keeps era limits and the original default machine constants', () => {
     expect(MGUK_MAX_RPM_BY_ERA).toEqual({ '2025': 50_000, '2026': 60_000 });
     expect(MGUK_MAX_TORQUE_CRANK_NM_BY_ERA).toEqual({ '2025': 200, '2026': 500 });

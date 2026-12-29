@@ -28,7 +28,13 @@ import {
 } from '../../ui';
 import { registerDebugHook } from '../../core/debug';
 import type { AppContext, Disposable, SimModule } from '../../core/types';
-import { G_STANDARD, PHYSICS_DT, kelvinToCelsius, type CarBrakingSample } from '../../physics';
+import {
+  G_STANDARD,
+  PHYSICS_DT,
+  kelvinToCelsius,
+  type CarBrakingSample,
+  DEFAULT_BATTERY,
+} from '../../physics';
 import { createResetViewButton, snapshotRenderStats } from '../../render';
 import type { ButtonHandle } from '../../ui/controls';
 import {
@@ -547,7 +553,7 @@ function mount(host: HTMLElement, ctx: AppContext): Disposable {
       a: simT >= z.tBrake ? 0 : -s.decel,
       pKers: simT >= z.tBrake ? 0 : -s.pMguk,
       pBrakes: simT >= z.tBrake ? 0 : s.pBrakesFront + s.pBrakesRear,
-      soc: Math.min(1, e.stored / 4e6),
+      soc: Math.min(1, e.stored / DEFAULT_BATTERY.capacity),
     });
     const fmt = ctx.formatIT;
     if (scene) {

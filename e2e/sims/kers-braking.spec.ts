@@ -56,6 +56,11 @@ test('loads with canvas, shows preset-specific ΔE_k and a consistent energy bal
     // Electrical caps bind throughout: 120 kW × 3 s = 0.36 MJ; 350 kW × 3 s = 1.05 MJ.
     if (id === '2025') expect(rec).toBeCloseTo(0.36, 2);
     else expect(rec).toBeGreaterThan(0.36);
+    await expect(page.locator('.kers-balance')).toContainText(
+      id === '2025'
+        ? '(2025, MGU-K → batteria): 2\u00A0MJ'
+        : '(2026, al bus HV DC CU-K): 8,5\u00A0MJ',
+    );
   }
   await expect(page.locator('.sim-note')).toContainText('decelerazione costante');
   await expect(page.locator('.formula-panel .katex').first()).toBeVisible();

@@ -7,16 +7,19 @@ import type { Disposable } from './types';
  *   #/teoria/<id>       theory section, <id> = theory file id
  *   #/sim               simulator index
  *   #/sim/<id>          simulator page
+ *   #/sim/kers-drive/confronto   its constant-deceleration comparison model
  * Any other hash (including the removed `#/interrogazione`) maps to the default
  * route `#/teoria`.
  */
-export type Route = { kind: 'teoria'; id?: string } | { kind: 'sim'; id?: string };
+export type Route =
+  { kind: 'teoria'; id?: string } | { kind: 'sim'; id?: string; view?: 'confronto' };
 
 export const DEFAULT_ROUTE: Route = { kind: 'teoria' };
 export const DEFAULT_HASH = '#/teoria';
 
 const ROUTE_ALIASES = new Map([
   ['#/teoria/09-motore-elettrico-lorentz', '#/teoria/09-motore-elettrico'],
+  ['#/sim/kers-braking', '#/sim/kers-drive/confronto'],
 ]);
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -26,6 +29,8 @@ export function parseRoute(hash: string): Route {
   hash = ROUTE_ALIASES.get(hash) ?? hash;
   const path = hash.replace(/^#?\/?/, '').replace(/\/+$/, '');
   const [head, id, ...rest] = path.split('/');
+  if (head === 'sim' && id === 'kers-drive' && rest.join('/') === 'confronto')
+    return { kind: 'sim', id, view: 'confronto' };
   if (rest.length > 0) return DEFAULT_ROUTE;
   const validId = id !== undefined && ID_RE.test(id) ? id : undefined;
   if (id !== undefined && validId === undefined) return DEFAULT_ROUTE;
@@ -33,7 +38,7 @@ export function parseRoute(hash: string): Route {
     case 'teoria':
       return validId ? { kind: 'teoria', id: validId } : { kind: 'teoria' };
     case 'sim':
-      if (validId === 'kers-braking') return { kind: 'sim', id: 'kers-drive' };
+      if (validId === 'kers-braking') return { kind: 'sim', id: 'kers-drive', view: 'confronto' };
       return validId ? { kind: 'sim', id: validId } : { kind: 'sim' };
     default:
       return DEFAULT_ROUTE;
@@ -42,7 +47,9 @@ export function parseRoute(hash: string): Route {
 
 /** Build the hash for a {@link Route}. Inverse of {@link parseRoute}. */
 export function formatRoute(route: Route): string {
-  return route.id ? `#/${route.kind}/${route.id}` : `#/${route.kind}`;
+  if (!route.id) return `#/${route.kind}`;
+  const view = route.kind === 'sim' && route.view ? `/${route.view}` : '';
+  return `#/${route.kind}/${route.id}${view}`;
 }
 
 export function routesEqual(a: Route, b: Route): boolean {

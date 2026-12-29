@@ -38,6 +38,18 @@ export const CRANK_PER_WHEEL = PINION_TEETH / CRANK_GEAR_TEETH / WHEEL_PER_ROTOR
 
 /** Ribbon radius [scene units] at P = Pmax. */
 const RIBBON_R_AT_PMAX = 0.016;
+/** Visibility floor only: below Pmax / 8 the ribbon stops getting thinner. */
+const RIBBON_R_MIN = RIBBON_R_AT_PMAX / 8;
+
+/** Ribbon calibration: radius ∝ |P| / pMax (the model note says so). */
+export function ribbonScale(pMax: number) {
+  return {
+    widthPerWatt: RIBBON_R_AT_PMAX / Math.max(1, pMax),
+    minRadius: RIBBON_R_MIN,
+    maxRadius: RIBBON_R_AT_PMAX * 1.15,
+    pRef: Math.max(1, pMax),
+  };
+}
 
 const FOV = 36;
 const DEFAULT_ASPECT = 2.1;
@@ -143,10 +155,7 @@ export function createTeardownStage(
     probe = createTeardown(stage);
     ribbon = createEnergyRibbon(stage, {
       path: probe.flowPath,
-      widthPerWatt: RIBBON_R_AT_PMAX / Math.max(1, opts.pMax),
-      minRadius: 0.008,
-      maxRadius: RIBBON_R_AT_PMAX * 1.15,
-      pRef: Math.max(1, opts.pMax),
+      ...ribbonScale(opts.pMax),
       speed: 1.4,
       quantity: 'energy',
     });
@@ -309,6 +318,10 @@ export function createTeardownStage(
   outline.renderOrder = 10;
   stage.scene.add(outline);
   let focus: PartId | null = null;
+  const paintOutline = (): void => {
+    outlineMat.color.set(stage.theme === 'dark' ? 0xb68cff : 0x8b5cf6);
+  };
+  const offTheme = stage.onThemeChange(paintOutline);
   const dimLabels = (active: Label | null): void => {
     for (const k of spotKeys) {
       const lab = L[k];
@@ -323,7 +336,7 @@ export function createTeardownStage(
     const p = part[id];
     outline.position.copy(p.c);
     outline.scale.set(...p.half);
-    outlineMat.color.set(stage.theme === 'dark' ? 0xb68cff : 0x8b5cf6);
+    paintOutline();
     dimLabels(p.label);
     const w = frameView(p.frame, stage.camera.aspect);
     stage.setView(w.position, w.target);
@@ -377,6 +390,7 @@ export function createTeardownStage(
     dispose() {
       if (disposed) return;
       disposed = true;
+      offTheme();
       labelLayer.dispose();
       stage.scene.remove(leaders);
       stage.scene.remove(outline);

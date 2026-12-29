@@ -670,6 +670,17 @@ export function createTeardown(stage: Stage): Teardown {
   const socOn = new THREE.Color();
   const socOff = new THREE.Color(0x3a3f47);
   let lastSoc = -1;
+  const offTheme = stage.onThemeChange(() => {
+    const soc = lastSoc;
+    lastSoc = -1;
+    if (soc >= 0) paintSoc(soc);
+  });
+  const paintSoc = (soc: number): void => {
+    if (Math.abs(soc - lastSoc) < 1e-4) return;
+    lastSoc = soc;
+    socOn.setHex(stage.theme === 'dark' ? 0xb68cff : 0x8b5cf6);
+    pw.setSoc(soc, socOn, socOff);
+  };
 
   return {
     root,
@@ -680,12 +691,7 @@ export function createTeardown(stage: Stage): Teardown {
       mode = m;
       apply();
     },
-    setSoc(soc) {
-      if (Math.abs(soc - lastSoc) < 1e-4) return;
-      lastSoc = soc;
-      socOn.setHex(stage.theme === 'dark' ? 0xb68cff : 0x8b5cf6);
-      pw.setSoc(soc, socOn, socOff);
-    },
+    setSoc: paintSoc,
     setAngles(theta, wheelPerRotor) {
       mg.rotor.rotation.z = theta;
       for (const c of mg.cages) c.rotation.z = theta * 0.42;
@@ -697,6 +703,7 @@ export function createTeardown(stage: Stage): Teardown {
     },
     dispose() {
       offTier();
+      offTheme();
       stage.scene.remove(root);
       for (const g of geos) g.dispose();
       for (const m of mats) m.dispose();

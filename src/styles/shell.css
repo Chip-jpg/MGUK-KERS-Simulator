@@ -136,6 +136,12 @@
   margin-top: var(--space-3);
 }
 
+.quality-reload p {
+  margin: var(--space-2) 0;
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+
 .quality-control .segmented__legend {
   margin-bottom: var(--space-1);
   color: var(--color-text-muted);

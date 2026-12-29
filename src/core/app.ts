@@ -136,6 +136,24 @@ export function createApp(root: HTMLElement, options: AppOptions = {}): Disposab
   offs.push(() => quality.dispose());
   offs.push(onQualityChange((v) => quality.set(v)));
 
+  // Simulators merge and simplify geometry for the `base` tier only when they are built, so
+  // crossing that boundary live needs a reload of the open one (offered, never forced).
+  const reloadSim = el('button', {
+    class: 'btn btn--ghost',
+    attrs: { type: 'button' },
+    text: t.render.reloadButton,
+  });
+  const reloadNote = el('div', { class: 'quality-reload', attrs: { role: 'status' } });
+  const reloadBody = el('div', {}, [el('p', { text: t.render.reloadHint }), reloadSim]);
+  reloadNote.append(reloadBody);
+  reloadBody.hidden = true;
+  let builtForBase: boolean | null = null;
+  offs.push(
+    onQualityChange((v) => {
+      reloadBody.hidden = builtForBase === null || (v === 'base') === builtForBase;
+    }),
+  );
+
   const sidebar = el('aside', { class: 'sidebar' }, [
     el('div', { class: 'brand' }, [
       el('a', {
@@ -145,7 +163,7 @@ export function createApp(root: HTMLElement, options: AppOptions = {}): Disposab
       }),
       el('p', { class: 'brand__tagline', text: t.app.tagline }),
     ]),
-    el('div', { class: 'sidebar__theme' }, [themeButton, quality.element]),
+    el('div', { class: 'sidebar__theme' }, [themeButton, quality.element, reloadNote]),
     el('nav', { class: 'nav', attrs: { 'aria-label': t.nav.label } }, [
       el('ul', { class: 'nav__sections' }, [
         el('li', {}, [
@@ -307,6 +325,7 @@ export function createApp(root: HTMLElement, options: AppOptions = {}): Disposab
       const host = el('section', { class: 'sim-host', attrs: { 'aria-label': sim.titleIT } });
       p.append(createSimHeader(sim), host);
       current = sim.mount(host, createAppContext());
+      builtForBase = getQuality() === 'base';
     } catch (err) {
       console.error(err);
       if (myToken === token) message(t.sim.titles[id], t.sim.loadError);
@@ -318,8 +337,12 @@ export function createApp(root: HTMLElement, options: AppOptions = {}): Disposab
     const myToken = token;
     current.dispose();
     current = noop;
+    builtForBase = null;
+    reloadBody.hidden = true;
     for (const { a, route: r } of navLinks) {
-      if (routesEqual(r, route)) a.setAttribute('aria-current', 'page');
+      const page =
+        route.kind === 'sim' ? { kind: route.kind, ...(route.id && { id: route.id }) } : route;
+      if (routesEqual(r, page)) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
       const isSectionLink = !('id' in r && r.id);
       a.classList.toggle('is-section-active', isSectionLink && r.kind === route.kind);
@@ -360,6 +383,7 @@ export function createApp(root: HTMLElement, options: AppOptions = {}): Disposab
   };
 
   const router = createRouter(render);
+  offs.push(listen(reloadSim, 'click', () => render(router.current())));
 
   return {
     dispose() {

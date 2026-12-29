@@ -62,6 +62,12 @@ test('drive presets apply 2025/2026 power in both directions and restart a fair 
   // (previously 120000 × 0.9 + 1000 = 109000 W).
   expect((await state(page)).pKers).toBeLessThanOrEqual(115000);
   await page.keyboard.up('Space');
+  // Leaving 2026 by hand drops its efficiency too: 120 kW is then exactly the 2025 setup.
+  await p2026.click();
+  await power.fill('120');
+  await power.press('Enter');
+  await expect(p2025).toHaveAttribute('aria-pressed', 'true');
+  await expect(p2026).toHaveAttribute('aria-pressed', 'false');
   await power.fill('200');
   await power.press('Enter');
   await expect(p2025).toHaveAttribute('aria-pressed', 'false');

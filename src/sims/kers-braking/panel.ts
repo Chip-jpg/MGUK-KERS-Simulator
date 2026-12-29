@@ -9,6 +9,7 @@ import { createButton, type ButtonHandle } from '../../ui/controls';
 import { el } from '../../ui/dom';
 import {
   LAP_LIMIT_2025,
+  LAP_LIMIT_2026,
   LAP_RANGE_2026,
   MIN_MASS_2026,
   PRESETS,
@@ -99,7 +100,8 @@ export function createPresets(o: {
 
 export interface BalanceHandle {
   readonly element: HTMLElement;
-  update(s: EventSummary): void;
+  /** `preset`: the regulation era last chosen; its per-lap limit is the reference. */
+  update(s: EventSummary, preset?: KersPreset): void;
   dispose(): void;
 }
 
@@ -148,14 +150,32 @@ export function createBalance(container: HTMLElement): BalanceHandle {
     el('li', { class: 'kers-legend__loss', text: 'Perdite MGU-K / convertitore' }),
   ]);
 
+  const lapLabel = el('span');
+  const lapValue = el('strong');
+  const lapSource = el('span');
   const lapLine = el('p', { class: 'kers-context' }, [
-    'Limite di recupero per giro (2025, MGU-K → batteria): ',
-    el('strong', { text: formatIT(LAP_LIMIT_2025.joules / 1e6, 0, 'MJ') }),
+    lapLabel,
+    lapValue,
     '. Questa frenata ne usa: ',
     out('lapShare'),
     '. ',
-    sourceLinks(LAP_LIMIT_2025.sources),
+    lapSource,
   ]);
+  let shownEra: KersPreset['id'] | null = null;
+  const showLapLimit = (preset: KersPreset): void => {
+    if (preset.id === shownEra) return;
+    shownEra = preset.id;
+    const limit = preset.id === '2026' ? LAP_LIMIT_2026 : LAP_LIMIT_2025;
+    const path = preset.id === '2026' ? 'al bus HV DC CU-K' : 'MGU-K → batteria';
+    lapLabel.textContent = `Limite di recupero per giro (${preset.id}, ${path}): `;
+    lapValue.textContent = formatIT(
+      preset.lapLimitJoules / 1e6,
+      preset.lapLimitJoules % 1e6 === 0 ? 0 : 1,
+      'MJ',
+    );
+    lapSource.replaceChildren(sourceLinks(limit.sources));
+  };
+  showLapLimit(PRESETS[0]!);
   const lap2026 = el('p', { class: 'kers-context' }, [
     `Energia recuperabile per giro nel 2026: ${LAP_RANGE_2026.textIT} `,
     sourceLinks(LAP_RANGE_2026.sources),
@@ -200,7 +220,8 @@ export function createBalance(container: HTMLElement): BalanceHandle {
 
   return {
     element,
-    update(s) {
+    update(s, preset = PRESETS[0]!) {
+      showLapLimit(preset);
       const r = s.result;
       const braking = r.dEk > 0;
       if (s.notBraking) {
@@ -222,7 +243,7 @@ export function createBalance(container: HTMLElement): BalanceHandle {
       set('tRec', braking ? formatIT(r.timeToRecoverAtPmax, 1, 's') : '—');
       set(
         'lapShare',
-        braking ? formatIT((r.recovered / LAP_LIMIT_2025.joules) * 100, 0, '%') : '—',
+        braking ? formatIT((r.recovered / preset.lapLimitJoules) * 100, 0, '%') : '—',
       );
       const pct = (j: number): string => `${braking ? (j / r.dEk) * 100 : 0}%`;
       segRec.style.width = pct(r.recovered);

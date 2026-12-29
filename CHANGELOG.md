@@ -7,8 +7,18 @@ adotta il [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Corretto
+
+- La nota del modello di guida riporta i rendimenti realmente usati; i preset 2025/2026 non restano premuti (né il rendimento 2026 resta attivo) dopo aver cambiato la potenza a mano (#25, #27).
+- Il confronto di frenata usa il limite per giro dell'assetto scelto, 2 o 8,5 MJ (#26).
+- Lo spessore del nastro dell'MGU-K resta proporzionale alla potenza fino a un ottavo del massimo (#30).
+- Le frecce fanno di nuovo scorrere la pagina di guida, salvo con il fuoco sulla scena o sui pedali (#31).
+- Il vecchio indirizzo `#/sim/kers-braking` apre il modello di confronto (#32).
+- Cambiando la qualità da o verso «Base» viene proposto di ricaricare il simulatore aperto (#29).
+
 ### Modificato
 
+- Dipendenze aggiornate: KaTeX 0.19.1 (avviso di sicurezza), three 0.187, Vite 6, Vitest 4, jsdom 27.
 - README riscritto in italiano semplice per lettori non programmatori, con screenshot aggiornati in docs/screenshots/; i dettagli tecnici sono passati in docs/BUILD_SPEC.md.
 
 ## [0.8.0] - 2026-11-05

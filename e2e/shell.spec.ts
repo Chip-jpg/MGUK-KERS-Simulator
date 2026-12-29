@@ -163,9 +163,7 @@ test.describe('keyboard navigation', () => {
     await expect(page).toHaveURL(/#\/teoria\/[a-z0-9-]+$/); // hash route unchanged
   });
 
-  test('simulator toolbar and sliders are keyboard operable when a sim is available', async ({
-    page,
-  }) => {
+  test('simulator toolbar and sliders are keyboard operable', async ({ page }) => {
     await page.goto('./#/sim/faraday');
     await expect(page.locator('.sim-scene')).toBeVisible();
     const formulas = page.getByRole('button', { name: 'Mostra formule' });
@@ -176,10 +174,7 @@ test.describe('keyboard navigation', () => {
     await expect(formulas).toHaveAttribute('aria-pressed', 'false');
 
     const range = page.locator('.slider input[type=range]').first();
-    test.skip(
-      (await range.count()) === 0,
-      'no simulator with sliders merged yet (covered by tests/ui/slider.test.ts)',
-    );
+    await expect(range).toBeVisible();
     const before = Number(await range.inputValue());
     await range.focus();
     await page.keyboard.press('ArrowRight');
